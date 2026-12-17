@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AnimatedAxis,
   AnimatedGrid,
@@ -45,6 +45,21 @@ function dateLabel(date: string, options: Intl.DateTimeFormatOptions = {}) {
 
 const ForecastChart: React.FC<Props> = ({ data }) => {
   const [rangeDays, setRangeDays] = useState<number>(chartRanges[0].days);
+  const [chartWidth, setChartWidth] = useState(800);
+  const chartContainer = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = chartContainer.current;
+    if (!container) return;
+
+    const observer = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width;
+      if (width) setChartWidth(Math.floor(width));
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
   const points = useMemo(() => {
     const date = new Date(`${data.today}T00:00:00Z`);
     const dailyPoints: DailyPoint[] = [];
@@ -100,36 +115,39 @@ const ForecastChart: React.FC<Props> = ({ data }) => {
 
   return (
     <>
-      <div
-        className="chart-range-controls"
-        role="group"
-        aria-label="Chart date range"
-      >
-        {chartRanges.map((range) => (
-          <button
-            aria-pressed={rangeDays === range.days}
-            className="chart-range-button"
-            key={range.days}
-            onClick={() => setRangeDays(range.days)}
-            type="button"
-          >
-            {range.label}
-          </button>
-        ))}
+      <div className="chart-toolbar">
+        <p className="chart-range-label">
+          Showing {dateLabel(firstDate)} – {dateLabel(lastDate)}
+        </p>
+        <div
+          className="chart-range-controls"
+          role="group"
+          aria-label="Chart date range"
+        >
+          {chartRanges.map((range) => (
+            <button
+              aria-pressed={rangeDays === range.days}
+              className="chart-range-button"
+              key={range.days}
+              onClick={() => setRangeDays(range.days)}
+              type="button"
+            >
+              {range.label}
+            </button>
+          ))}
+        </div>
       </div>
-      <p className="chart-range-label">
-        Showing {dateLabel(firstDate)} – {dateLabel(lastDate)}
-      </p>
       <div
         aria-label={`Daily budget balance from ${dateLabel(firstDate)} to ${dateLabel(lastDate)}. Hover over the line to see the balance for a date.`}
         className="chart-wrap"
         role="img"
+        ref={chartContainer}
       >
         <XYChart
           accessibilityLabel={`Daily budget balance from ${dateLabel(firstDate)} to ${dateLabel(lastDate)}. Hover over the line to see the balance for a date.`}
           height={320}
           margin={{ top: 16, right: 24, bottom: 40, left: 76 }}
-          width={800}
+          width={chartWidth}
           xScale={{ type: "time", domain: [start, end] }}
           yScale={{ type: "linear", nice: true }}
         >

@@ -64,15 +64,6 @@ const DashboardPage: React.FC<BudgetViewProps> = ({
       )}
       <div className="main-column">
         <section className="card forecast-card">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">LOOKING AHEAD</p>
-              <h2>Daily budget balance</h2>
-              <p className="muted">
-                Daily closing balances, including projected transactions.
-              </p>
-            </div>
-          </div>
           <ForecastChart data={data} />
         </section>
         <MonthlyTransactionTabs data={data} action={action} pending={pending} />

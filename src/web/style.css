@@ -293,8 +293,20 @@ h3 {
   font-weight: 700;
   white-space: nowrap;
 }
+.forecast-card {
+  min-width: 0;
+}
+.chart-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 12px;
+}
 .chart-wrap {
-  margin-top: 24px;
+  width: 100%;
+  min-width: 0;
   overflow-x: auto;
 }
 .chart-wrap svg {
@@ -307,7 +319,6 @@ h3 {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 6px;
-  margin-top: 18px;
 }
 .chart-range-button {
   padding: 6px 9px;
@@ -324,10 +335,9 @@ h3 {
   color: #fff;
 }
 .chart-range-label {
-  margin: 8px 0 0;
+  margin: 0;
   color: #8a9a91;
   font-size: 11px;
-  text-align: right;
 }
 .chart-tooltip-content {
   display: grid;
@@ -739,5 +749,11 @@ input::placeholder {
   }
   .card {
     padding: 19px;
+  }
+  .chart-toolbar {
+    align-items: flex-start;
+  }
+  .chart-range-controls {
+    justify-content: flex-start;
   }
 }

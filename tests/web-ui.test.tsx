@@ -11,6 +11,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/web/App";
+import { dashboardSampleTransactions } from "./fixtures/dashboard-sample";
 
 Object.defineProperties(HTMLDialogElement.prototype, {
   showModal: {
@@ -79,7 +80,20 @@ function renderApp() {
   vi.stubGlobal(
     "ResizeObserver",
     class {
-      observe() {}
+      constructor(private callback: ResizeObserverCallback) {}
+
+      observe(target: Element) {
+        this.callback(
+          [
+            {
+              target,
+              contentRect: { width: 1200 } as DOMRectReadOnly,
+            } as ResizeObserverEntry,
+          ],
+          this as unknown as ResizeObserver,
+        );
+      }
+
       unobserve() {}
       disconnect() {}
     },
@@ -282,17 +296,21 @@ describe("web interface", () => {
     );
     const user = userEvent.setup();
     renderApp();
-    const forecast = await screen.findByRole("heading", {
-      name: "Daily budget balance",
+    const chart = await screen.findByRole("img", {
+      name: /daily budget balance/i,
     });
     const monthly = screen.getByRole("region", {
       name: "Monthly transactions",
     });
-    expect(forecast.closest("section")?.nextElementSibling).toBe(monthly);
+    expect(chart.closest("section")?.nextElementSibling).toBe(monthly);
+    expect(chart.querySelector("svg")?.getAttribute("width")).toBe("1200");
     expect(
-      screen.getByRole("img", { name: /daily budget balance/i }),
-    ).toBeTruthy();
+      screen.queryByRole("heading", { name: "Daily budget balance" }),
+    ).toBeNull();
+    const toolbar = chart.parentElement?.querySelector(".chart-toolbar");
+    expect(toolbar?.querySelector(".chart-range-label")).toBeTruthy();
     const rangeGroup = screen.getByRole("group", { name: "Chart date range" });
+    expect(toolbar?.contains(rangeGroup)).toBe(true);
     expect(
       within(rangeGroup)
         .getByRole("button", { name: "30 days" })
@@ -307,7 +325,6 @@ describe("web interface", () => {
         .getAttribute("aria-pressed"),
     ).toBe("true");
     expect(screen.getByText(/Showing .* – Mar 15, 2027/)).toBeTruthy();
-    const chart = screen.getByRole("img", { name: /daily budget balance/i });
     const interactionLayer = chart.querySelector('rect[fill="transparent"]');
     expect(interactionLayer).toBeTruthy();
     fireEvent.pointerMove(interactionLayer!, {
@@ -353,6 +370,7 @@ describe("web interface", () => {
       name: "Choose month",
       selected: false,
     });
+
     await user.click(monthPickerTab);
     const picker = screen.getByLabelText("Month") as HTMLInputElement;
     expect(picker.value).toBe("2027-01");
@@ -399,6 +417,31 @@ describe("web interface", () => {
         .getByRole("link", { name: "Scheduled transactions" })
         .getAttribute("href"),
     ).toBe("/transactions/scheduled");
+  });
+
+  it("renders the committed dashboard sample transactions in the chart", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({
+          ...initial,
+          today: "2026-12-17",
+          transactions: dashboardSampleTransactions,
+        }),
+      })),
+    );
+    renderApp();
+
+    const chart = await screen.findByRole("img", {
+      name: /daily budget balance/i,
+    });
+    expect(chart.querySelector("svg")?.getAttribute("width")).toBe("1200");
+    expect(screen.getByText("Showing Dec 17, 2026 – Jan 16, 2027")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Opening balance" })).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: "Weekly groceries" }),
+    ).toBeTruthy();
   });
 
   it.each([true, false])(
