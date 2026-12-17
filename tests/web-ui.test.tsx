@@ -11,6 +11,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/web/App";
+import { dashboardSampleTransactions } from "./fixtures/dashboard-sample";
 
 Object.defineProperties(HTMLDialogElement.prototype, {
   showModal: {
@@ -76,6 +77,27 @@ afterEach(() => {
 });
 
 function renderApp() {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(private callback: ResizeObserverCallback) {}
+
+      observe(target: Element) {
+        this.callback(
+          [
+            {
+              target,
+              contentRect: { width: 1200 } as DOMRectReadOnly,
+            } as ResizeObserverEntry,
+          ],
+          this as unknown as ResizeObserver,
+        );
+      }
+
+      unobserve() {}
+      disconnect() {}
+    },
+  );
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -274,16 +296,43 @@ describe("web interface", () => {
     );
     const user = userEvent.setup();
     renderApp();
-    const forecast = await screen.findByRole("heading", {
-      name: "Balance forecast",
+    const chart = await screen.findByRole("img", {
+      name: /daily budget balance/i,
     });
     const monthly = screen.getByRole("region", {
       name: "Monthly transactions",
     });
-    expect(forecast.closest("section")?.nextElementSibling).toBe(monthly);
+    expect(chart.closest("section")?.nextElementSibling).toBe(monthly);
+    expect(chart.querySelector("svg")?.getAttribute("width")).toBe("1200");
     expect(
-      screen.getByRole("img", { name: /monthly closing balance/i }),
-    ).toBeTruthy();
+      screen.queryByRole("heading", { name: "Daily budget balance" }),
+    ).toBeNull();
+    const toolbar = chart.parentElement?.querySelector(".chart-toolbar");
+    expect(toolbar?.querySelector(".chart-range-label")).toBeTruthy();
+    const rangeGroup = screen.getByRole("group", { name: "Chart date range" });
+    expect(toolbar?.contains(rangeGroup)).toBe(true);
+    expect(
+      within(rangeGroup)
+        .getByRole("button", { name: "30 days" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+    await user.click(
+      within(rangeGroup).getByRole("button", { name: "3 months" }),
+    );
+    expect(
+      within(rangeGroup)
+        .getByRole("button", { name: "3 months" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(screen.getByText(/Showing .* – Mar 15, 2027/)).toBeTruthy();
+    const interactionLayer = chart.querySelector('rect[fill="transparent"]');
+    expect(interactionLayer).toBeTruthy();
+    fireEvent.pointerMove(interactionLayer!, {
+      clientX: 80,
+      clientY: 100,
+    });
+    const tooltipDate = await screen.findByText("Dec 15, 2026");
+    expect(tooltipDate.parentElement?.textContent).toContain("CZK 45.00");
     expect(screen.queryByRole("banner")).toBeNull();
     expect(screen.queryByText("Plan today.", { exact: false })).toBeNull();
     expect(screen.queryByLabelText("Name")).toBeNull();
@@ -321,6 +370,7 @@ describe("web interface", () => {
       name: "Choose month",
       selected: false,
     });
+
     await user.click(monthPickerTab);
     const picker = screen.getByLabelText("Month") as HTMLInputElement;
     expect(picker.value).toBe("2027-01");
@@ -367,6 +417,35 @@ describe("web interface", () => {
         .getByRole("link", { name: "Scheduled transactions" })
         .getAttribute("href"),
     ).toBe("/transactions/scheduled");
+  });
+
+  it("renders the committed dashboard sample transactions in the chart", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({
+          ...initial,
+          today: "2026-12-17",
+          transactions: dashboardSampleTransactions,
+        }),
+      })),
+    );
+    renderApp();
+
+    const chart = await screen.findByRole("img", {
+      name: /daily budget balance/i,
+    });
+    expect(chart.querySelector("svg")?.getAttribute("width")).toBe("1200");
+    expect(
+      screen.getByText("Showing Dec 17, 2026 – Jan 16, 2027"),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: "Opening balance" }),
+    ).toBeTruthy();
+    expect(
+      screen.getAllByRole("heading", { name: "Weekly groceries" }).length,
+    ).toBeGreaterThan(0);
   });
 
   it.each([true, false])(
@@ -467,7 +546,7 @@ describe("web interface", () => {
     expect(
       await screen.findByRole("heading", { name: "Add a transaction" }),
     ).toBeTruthy();
-    expect(screen.queryByText("Balance forecast")).toBeNull();
+    expect(screen.queryByText("Daily budget balance")).toBeNull();
     await user.type(screen.getByLabelText("Name"), "Rent");
     await user.type(screen.getByLabelText("Amount"), "100.25");
     expect((screen.getByLabelText("Repeat") as HTMLSelectElement).value).toBe(
@@ -510,7 +589,7 @@ describe("web interface", () => {
     expect(
       await screen.findByRole("heading", { name: "Preferences" }),
     ).toBeTruthy();
-    expect(screen.queryByText("Balance forecast")).toBeNull();
+    expect(screen.queryByText("Daily budget balance")).toBeNull();
     const currency = screen.getByLabelText("Base currency") as HTMLInputElement;
     await user.clear(currency);
     await user.type(currency, "usd");
@@ -703,6 +782,18 @@ describe("web interface", () => {
         ok: true,
         json: async () => ({
           ...initial,
+          transactions: [
+            {
+              id: "missing-rate",
+              name: "Unconverted income",
+              direction: "income",
+              amount: "100",
+              currency: "EUR",
+              date: "2026-01-01",
+              frequency: null,
+              endDate: null,
+            },
+          ],
           actual: { balance: null, missingCurrencies: ["EUR"] },
           forecast: initial.forecast.map((point) => ({
             ...point,
@@ -717,8 +808,8 @@ describe("web interface", () => {
       await screen.findByText(/some balances are unavailable/i),
     ).toBeTruthy();
     expect(screen.getAllByText("Rate needed").length).toBeGreaterThan(0);
-    await userEvent.click(screen.getByText("View monthly balances"));
-    expect(screen.getAllByText("Missing EUR rate")).toHaveLength(12);
+    await userEvent.click(screen.getByText("View daily balances"));
+    expect(screen.getAllByText("Missing EUR rate")).toHaveLength(31);
   });
 
   it("shows future schedules without ledger highlighting and lets users skip a payment", async () => {

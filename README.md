@@ -17,7 +17,7 @@ To add a migration, create a versioned module under `src/infrastructure/migratio
 
 ## Web application
 
-The dashboard shows your balance through today and a 12-month forecast. Add income, expenses, and an opening balance using the transaction form. Use **View / edit** to open a transaction or scheduled template in a dialog without leaving the list. Fields and transaction-specific rates are locked until **Unlock editing** is selected. Transaction field changes require **Save changes**; rate overrides save immediately.
+The dashboard shows your balance through today, a daily balance chart with selectable 30-day, 3-month, 6-month, and 1-year ranges, and a 12-month forecast. Hover over the chart line to see the balance on a specific date. Add income, expenses, and an opening balance using the transaction form. Use **View / edit** to open a transaction or scheduled template in a dialog without leaving the list. Fields and transaction-specific rates are locked until **Unlock editing** is selected. Transaction field changes require **Save changes**; rate overrides save immediately.
 
 Below the forecast, the dashboard opens on **Current month** and shows its totals and transactions. Use **Next month** or **Choose month** to switch in place, or open **All transactions** for the full ledger. Each month shows its income and expenses in the base currency and its closing balance, including any balance carried forward. Open and future months include planned transactions; saved actual balances can adjust the closing balance without changing the income or expense totals.
 
