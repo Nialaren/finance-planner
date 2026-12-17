@@ -286,15 +286,17 @@ describe("web interface", () => {
     ).toBeTruthy();
     const rangeGroup = screen.getByRole("group", { name: "Chart date range" });
     expect(
-      within(rangeGroup).getByRole("button", { name: "30 days" }).getAttribute(
-        "aria-pressed",
-      ),
+      within(rangeGroup)
+        .getByRole("button", { name: "30 days" })
+        .getAttribute("aria-pressed"),
     ).toBe("true");
-    await user.click(within(rangeGroup).getByRole("button", { name: "3 months" }));
+    await user.click(
+      within(rangeGroup).getByRole("button", { name: "3 months" }),
+    );
     expect(
-      within(rangeGroup).getByRole("button", { name: "3 months" }).getAttribute(
-        "aria-pressed",
-      ),
+      within(rangeGroup)
+        .getByRole("button", { name: "3 months" })
+        .getAttribute("aria-pressed"),
     ).toBe("true");
     expect(screen.getByText(/Showing .* – Mar 15, 2027/)).toBeTruthy();
     expect(screen.queryByRole("banner")).toBeNull();
@@ -480,7 +482,7 @@ describe("web interface", () => {
     expect(
       await screen.findByRole("heading", { name: "Add a transaction" }),
     ).toBeTruthy();
-    expect(screen.queryByText("Balance forecast")).toBeNull();
+    expect(screen.queryByText("Daily budget balance")).toBeNull();
     await user.type(screen.getByLabelText("Name"), "Rent");
     await user.type(screen.getByLabelText("Amount"), "100.25");
     expect((screen.getByLabelText("Repeat") as HTMLSelectElement).value).toBe(
@@ -523,7 +525,7 @@ describe("web interface", () => {
     expect(
       await screen.findByRole("heading", { name: "Preferences" }),
     ).toBeTruthy();
-    expect(screen.queryByText("Balance forecast")).toBeNull();
+    expect(screen.queryByText("Daily budget balance")).toBeNull();
     const currency = screen.getByLabelText("Base currency") as HTMLInputElement;
     await user.clear(currency);
     await user.type(currency, "usd");
@@ -730,7 +732,7 @@ describe("web interface", () => {
       await screen.findByText(/some balances are unavailable/i),
     ).toBeTruthy();
     expect(screen.getAllByText("Rate needed").length).toBeGreaterThan(0);
-    await userEvent.click(screen.getByText("View monthly balances"));
+    await userEvent.click(screen.getByText("View daily balances"));
     expect(screen.getAllByText("Missing EUR rate")).toHaveLength(12);
   });
 

@@ -100,7 +100,11 @@ const ForecastChart: React.FC<Props> = ({ data }) => {
 
   return (
     <>
-      <div className="chart-range-controls" role="group" aria-label="Chart date range">
+      <div
+        className="chart-range-controls"
+        role="group"
+        aria-label="Chart date range"
+      >
         {chartRanges.map((range) => (
           <button
             aria-pressed={rangeDays === range.days}
@@ -116,7 +120,11 @@ const ForecastChart: React.FC<Props> = ({ data }) => {
       <p className="chart-range-label">
         Showing {dateLabel(firstDate)} – {dateLabel(lastDate)}
       </p>
-      <div className="chart-wrap">
+      <div
+        aria-label={`Daily budget balance from ${dateLabel(firstDate)} to ${dateLabel(lastDate)}. Hover over the line to see the balance for a date.`}
+        className="chart-wrap"
+        role="img"
+      >
         <XYChart
           accessibilityLabel={`Daily budget balance from ${dateLabel(firstDate)} to ${dateLabel(lastDate)}. Hover over the line to see the balance for a date.`}
           height={320}
@@ -131,7 +139,9 @@ const ForecastChart: React.FC<Props> = ({ data }) => {
             numTicks={Math.min(7, rangeDays)}
             tickFormat={(value) =>
               dateLabel(
-                (value instanceof Date ? value : new Date(value)).toISOString().slice(0, 10),
+                (value instanceof Date ? value : new Date(value))
+                  .toISOString()
+                  .slice(0, 10),
                 { year: undefined },
               )
             }
@@ -164,7 +174,9 @@ const ForecastChart: React.FC<Props> = ({ data }) => {
               if (!point) return null;
               return (
                 <div className="chart-tooltip-content">
-                  <span>{dateLabel(point.date.toISOString().slice(0, 10))}</span>
+                  <span>
+                    {dateLabel(point.date.toISOString().slice(0, 10))}
+                  </span>
                   <strong>{money(point.amount, data.baseCurrency)}</strong>
                 </div>
               );
@@ -174,7 +186,8 @@ const ForecastChart: React.FC<Props> = ({ data }) => {
       </div>
       {points.some((point) => point.balance === null) && (
         <p className="chart-missing" role="status">
-          Some daily balances are unavailable because exchange rates are missing.
+          Some daily balances are unavailable because exchange rates are
+          missing.
         </p>
       )}
       <details className="table-details">
