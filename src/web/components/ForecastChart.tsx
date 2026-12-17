@@ -161,8 +161,8 @@ const ForecastChart: React.FC<Props> = ({ data }) => {
               key={index}
               stroke="#2f7861"
               strokeWidth={2.5}
-              xAccessor={(point: ChartPoint) => point.date}
-              yAccessor={(point: ChartPoint) => point.balance}
+              xAccessor={(point: ChartPoint | undefined) => point?.date ?? end}
+              yAccessor={(point: ChartPoint | undefined) => point?.balance ?? 0}
             />
           ))}
           <Tooltip<ChartPoint>

@@ -76,6 +76,14 @@ afterEach(() => {
 });
 
 function renderApp() {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -299,6 +307,15 @@ describe("web interface", () => {
         .getAttribute("aria-pressed"),
     ).toBe("true");
     expect(screen.getByText(/Showing .* – Mar 15, 2027/)).toBeTruthy();
+    const chart = screen.getByRole("img", { name: /daily budget balance/i });
+    const interactionLayer = chart.querySelector('rect[fill="transparent"]');
+    expect(interactionLayer).toBeTruthy();
+    fireEvent.pointerMove(interactionLayer!, {
+      clientX: 80,
+      clientY: 100,
+    });
+    const tooltipDate = await screen.findByText("Dec 15, 2026");
+    expect(tooltipDate.parentElement?.textContent).toContain("CZK 45.00");
     expect(screen.queryByRole("banner")).toBeNull();
     expect(screen.queryByText("Plan today.", { exact: false })).toBeNull();
     expect(screen.queryByLabelText("Name")).toBeNull();
@@ -718,6 +735,18 @@ describe("web interface", () => {
         ok: true,
         json: async () => ({
           ...initial,
+          transactions: [
+            {
+              id: "missing-rate",
+              name: "Unconverted income",
+              direction: "income",
+              amount: "100",
+              currency: "EUR",
+              date: "2026-01-01",
+              frequency: null,
+              endDate: null,
+            },
+          ],
           actual: { balance: null, missingCurrencies: ["EUR"] },
           forecast: initial.forecast.map((point) => ({
             ...point,
@@ -733,7 +762,7 @@ describe("web interface", () => {
     ).toBeTruthy();
     expect(screen.getAllByText("Rate needed").length).toBeGreaterThan(0);
     await userEvent.click(screen.getByText("View daily balances"));
-    expect(screen.getAllByText("Missing EUR rate")).toHaveLength(12);
+    expect(screen.getAllByText("Missing EUR rate")).toHaveLength(31);
   });
 
   it("shows future schedules without ledger highlighting and lets users skip a payment", async () => {
