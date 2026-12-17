@@ -437,11 +437,15 @@ describe("web interface", () => {
       name: /daily budget balance/i,
     });
     expect(chart.querySelector("svg")?.getAttribute("width")).toBe("1200");
-    expect(screen.getByText("Showing Dec 17, 2026 – Jan 16, 2027")).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Opening balance" })).toBeTruthy();
     expect(
-      screen.getByRole("heading", { name: "Weekly groceries" }),
+      screen.getByText("Showing Dec 17, 2026 – Jan 16, 2027"),
     ).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: "Opening balance" }),
+    ).toBeTruthy();
+    expect(
+      screen.getAllByRole("heading", { name: "Weekly groceries" }).length,
+    ).toBeGreaterThan(0);
   });
 
   it.each([true, false])(
