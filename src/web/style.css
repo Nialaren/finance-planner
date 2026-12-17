@@ -302,48 +302,52 @@ h3 {
   width: 100%;
   min-width: 510px;
 }
-.chart-grid {
-  stroke: #edf1ed;
-  stroke-width: 1;
-}
-.chart-line {
-  stroke: #2f7861;
-  stroke-width: 2.5;
-}
-.chart-line[data-projected] {
-  stroke: #75ad91;
-  stroke-dasharray: 6 5;
-}
-.chart-point {
-  fill: #2f7861;
-  stroke: white;
-  stroke-width: 2;
-}
-.chart-point[data-projected] {
-  fill: white;
-  stroke: #75ad91;
-  stroke-width: 2;
-}
-.chart-label {
-  fill: #8d9c94;
-  font-size: 10px;
-}
-.chart-legend {
+.chart-range-controls {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 18px;
+  gap: 6px;
+  margin-top: 18px;
+}
+.chart-range-button {
+  padding: 6px 9px;
+  border: 1px solid #e8eee8;
+  border-radius: 6px;
+  background: #fff;
+  color: #6b8377;
+  font-size: 11px;
+  cursor: pointer;
+}
+.chart-range-button[aria-pressed="true"] {
+  border-color: #245d4e;
+  background: #245d4e;
+  color: #fff;
+}
+.chart-range-label {
+  margin: 8px 0 0;
   color: #8a9a91;
-  font-size: 10px;
+  font-size: 11px;
+  text-align: right;
 }
-.legend-line {
-  display: inline-block;
-  width: 16px;
-  margin-right: 5px;
-  border-top: 2px solid #2f7861;
-  vertical-align: middle;
+.chart-tooltip-content {
+  display: grid;
+  gap: 4px;
+  padding: 9px 11px;
+  border: 1px solid #e8eee8;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 3px 12px #1a322a18;
+  color: #6b8377;
+  font-size: 11px;
 }
-.legend-line.dashed {
-  border-top: 2px dashed #75ad91;
+.chart-tooltip-content strong {
+  color: #172a26;
+  font-size: 13px;
+}
+.chart-missing {
+  margin: 8px 0 0;
+  color: #886b2a;
+  font-size: 11px;
 }
 details summary {
   cursor: pointer;

@@ -275,15 +275,28 @@ describe("web interface", () => {
     const user = userEvent.setup();
     renderApp();
     const forecast = await screen.findByRole("heading", {
-      name: "Balance forecast",
+      name: "Daily budget balance",
     });
     const monthly = screen.getByRole("region", {
       name: "Monthly transactions",
     });
     expect(forecast.closest("section")?.nextElementSibling).toBe(monthly);
     expect(
-      screen.getByRole("img", { name: /monthly closing balance/i }),
+      screen.getByRole("img", { name: /daily budget balance/i }),
     ).toBeTruthy();
+    const rangeGroup = screen.getByRole("group", { name: "Chart date range" });
+    expect(
+      within(rangeGroup).getByRole("button", { name: "30 days" }).getAttribute(
+        "aria-pressed",
+      ),
+    ).toBe("true");
+    await user.click(within(rangeGroup).getByRole("button", { name: "3 months" }));
+    expect(
+      within(rangeGroup).getByRole("button", { name: "3 months" }).getAttribute(
+        "aria-pressed",
+      ),
+    ).toBe("true");
+    expect(screen.getByText(/Showing .* – Mar 15, 2027/)).toBeTruthy();
     expect(screen.queryByRole("banner")).toBeNull();
     expect(screen.queryByText("Plan today.", { exact: false })).toBeNull();
     expect(screen.queryByLabelText("Name")).toBeNull();
